@@ -8,7 +8,7 @@ import json,re
 
 ROOT=Path(__file__).resolve().parents[1]
 LANGUAGES={'en':('English','en_US'),'am':('አማርኛ','am_ET'),'om':('Afaan Oromoo','om_ET'),'so':('Soomaali','so_ET')}
-VERSION='20261029-focused-copy'
+VERSION='20261216-portfolio'
 
 
 def fragment(parent, value):
@@ -33,11 +33,11 @@ def local_link(path, prefix):
 def language_switcher(lang,copy,prefix):
     switch=html.fragment_fromstring('''<details class="language-switcher" data-language-switcher>
       <summary><svg class="language-globe" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18Z"/></svg><span class="language-current"></span><svg class="language-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></summary>
-      <div class="language-options"></div>
+      <div class="langs"></div>
     </details>''')
     summary=switch.find('summary')
     summary.set('aria-label',copy['language.label']+': '+LANGUAGES[lang][0])
-    summary.find('span').text=LANGUAGES[lang][0]
+    summary.find('span').text=lang.upper()
     summary.find('span').set('lang',lang)
     options=switch.find('div');options.set('aria-label',copy['language.label'])
     for code,(name,_) in LANGUAGES.items():
@@ -102,20 +102,8 @@ def build(lang,catalog,english,source):
     head.insert(head.index(first_script) if first_script is not None else len(head),runtime)
     language_script=etree.Element('script',src=prefix+'languages.js?v='+VERSION,defer='')
     head.insert(head.index(runtime)+1,language_script)
-    header=doc.xpath('//div[contains(concat(" ",normalize-space(@class)," ")," header-inner ")]')[0]
-    toggle=header.xpath('./button')[0]
-    header.remove(toggle)
-    header.append(language_switcher(lang,catalog,prefix))
-    header.append(toggle)
-    # Normalize source brand types to retain the approved Latin lettering.
-    for el in doc.xpath('//*[contains(concat(" ",normalize-space(@class)," ")," brand-type ") or contains(concat(" ",normalize-space(@class)," ")," footer-wordmark ")]'):
-        el.set('lang','en')
-    for svg in doc.xpath('//svg[contains(@class,"platform-illustration")]'):
-        svg.attrib.pop('aria-labelledby',None)
-    # Inline SVG text uses the same font as the surrounding localized page.
-    for el in doc.xpath('//svg[contains(@class,"platform-illustration")]//text'):
-        el.set('font-family','inherit')
-        if lang=='am':el.set('letter-spacing','0')
+    slot=doc.get_element_by_id('language-slot')
+    slot.getparent().replace(slot,language_switcher(lang,catalog,prefix))
     destination=ROOT/('index.html' if lang=='en' else lang+'/index.html')
     destination.parent.mkdir(parents=True,exist_ok=True)
     destination.write_text('<!doctype html>\n'+etree.tostring(doc,encoding='unicode',method='html')+'\n',encoding='utf-8')
@@ -146,16 +134,6 @@ def build_error(source):
 
 def page_source():
     source=html.document_fromstring((ROOT/'site-template.html').read_text(encoding='utf-8'))
-    # Keep each illustration in one editable SVG, then inline it for translation.
-    for placeholder in source.xpath('//*[@data-platform-illustration]'):
-        name=placeholder.get('data-platform-illustration')
-        if name not in {'africmade','loadgistic'}:
-            raise ValueError(f'Unknown platform illustration: {name}')
-        artwork=html.fragment_fromstring((ROOT/'assets'/f'{name}-visual.svg').read_text(encoding='utf-8'))
-        if artwork.tag!='svg':raise ValueError(f'{name}: illustration must be an SVG')
-        artwork.set('data-platform-illustration',name)
-        artwork.tail=placeholder.tail
-        placeholder.getparent().replace(placeholder,artwork)
     return source
 
 

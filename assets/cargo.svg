@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="CargoChatter"><rect width="128" height="128" rx="28" fill="#173b33"/>
+  <path d="M22 13h22a14 14 0 0 1 14 14v1a14 14 0 0 1-6 11v11l-14-8H22a14 14 0 0 1-14-14v-1a14 14 0 0 1 14-14Z" fill="#f8f5ed"/>
+  <path d="M83 17h22a14 14 0 0 1 14 14v1a14 14 0 0 1-14 14H89l-13 8V43a14 14 0 0 1-7-11v-1a14 14 0 0 1 14-14Z" fill="#dcf78c"/>
+  <path d="M23 27h1m13 0h1m47 4h1m13 0h1" fill="none" stroke="#173b33" stroke-width="7" stroke-linecap="round"/>
+  <g stroke="#173b33" stroke-width="4.8" stroke-linejoin="round">
+    <path d="m20 76 44 20v21l-44-20Z" fill="#f8f5ed"/>
+    <path d="m64 96 44-20v21l-44 20Z" fill="#9abfa5"/>
+    <path d="m20 76 44-20 44 20-44 20Z" fill="#dbe9da"/>
+    <path d="m30 58 23 10v17L30 75Z" fill="#fffdf5"/>
+    <path d="m53 68 28-13v17L53 85Z" fill="#adcfad"/>
+    <path d="m30 58 28-13 23 10-28 13Z" fill="#f7f9e9"/>
+  </g>
+  <path d="m43 59 18-8" stroke="#c1df77" stroke-width="5.8" stroke-linecap="round"/></svg>
